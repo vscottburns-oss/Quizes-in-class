@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tax I Exam 2 Practice</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: single reading column like a tax worksheet; sticky score strip; questions grouped by topic with form-style line numbers */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --ink:#14213d; --muted:#5a6680; --rule:#d5dbe6;
+  --accent:#1f4e8c; --accent-soft:#e3ecf8;
+  --good:#1d7a46; --good-soft:#e2f3e9; --bad:#b3261e; --bad-soft:#fbe7e5;
+  --sans:"Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1420; --paper:#162033; --ink:#e6ebf4; --muted:#9aa6bd; --rule:#2a3750;
+  --accent:#7fb0f0; --accent-soft:#1d2d47;
+  --good:#5ccf8c; --good-soft:#15301f; --bad:#ff8a80; --bad-soft:#3a1a19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1420; --paper:#162033; --ink:#e6ebf4; --muted:#9aa6bd; --rule:#2a3750;
+  --accent:#7fb0f0; --accent-soft:#1d2d47;
+  --good:#5ccf8c; --good-soft:#15301f; --bad:#ff8a80; --bad-soft:#3a1a19; color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+
+header{padding-block:32px 20px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800;line-height:1.1;margin:6px 0 10px;text-wrap:balance;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0;max-width:60ch}
+
+.scorebar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:10px max(16px,env(safe-area-inset-left,0px))}
+.scorebar-in{display:flex;align-items:center;gap:14px;max-width:720px;margin:0 auto}
+.track{flex:1;height:8px;background:var(--rule);border-radius:4px;overflow:hidden;display:flex}
+.track span{height:100%;transition:width .3s}
+.track .g{background:var(--good)} .track .b{background:var(--bad)}
+.tally{font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+section{margin-top:36px}
+.sec-head{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--ink);padding-bottom:6px;margin-bottom:16px}
+.sec-head h2{font-size:18px;font-weight:800;margin:0}
+.sec-head .tag{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+
+.q{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:18px;margin-bottom:16px}
+.q-top{display:flex;gap:12px}
+.lineno{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:2px 7px;height:fit-content;font-variant-numeric:tabular-nums}
+.prompt{margin:0;min-width:0}
+.facts{width:100%;border-collapse:collapse;margin:10px 0 2px;font-size:15px}
+.facts td{padding:4px 0;border-bottom:1px dotted var(--rule)}
+.facts td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--rule);border-radius:6px;padding:10px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt .letter{font-family:var(--mono);font-weight:600;color:var(--muted);min-width:1.2em}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.correct .letter{color:var(--good)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .letter{color:var(--bad)}
+.opt.dim{opacity:.55}
+.fb{margin-top:12px;border-radius:6px;padding:12px 14px;font-size:15px}
+.fb.ok{background:var(--good-soft);border-left:4px solid var(--good)}
+.fb.no{background:var(--bad-soft);border-left:4px solid var(--bad)}
+.fb strong{display:block;margin-bottom:4px}
+.fb .calc{font-family:var(--mono);font-size:13.5px;white-space:pre-wrap;margin-top:6px;color:var(--ink)}
+
+.final{background:var(--paper);border:2px solid var(--ink);border-radius:6px;padding:22px;margin-top:32px;text-align:center}
+.final .big{font-size:44px;font-weight:800;font-family:var(--mono);font-variant-numeric:tabular-nums;line-height:1}
+.final p{color:var(--muted);margin:8px 0 16px}
+.btn{font:inherit;font-weight:600;background:var(--ink);color:var(--paper);border:0;border-radius:6px;padding:10px 18px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">GCSU · Tax I · Fall 2026</div>
+    <h1>Exam 2 Practice Quiz</h1>
+    <p class="lede">12 questions, 3 per topic. Pick an answer to see right away whether it's correct and why. All questions use 2025 tax law, single filers, unless stated otherwise.</p>
+  </header>
+
+  <div class="scorebar"><div class="scorebar-in">
+    <div class="track" aria-hidden="true"><span class="g" id="barG" style="width:0"></span><span class="b" id="barB" style="width:0"></span></div>
+    <div class="tally" id="tally">0 / 12 answered</div>
+  </div></div>
+
+  <main id="quiz"></main>
+
+  <div class="final" id="final" hidden>
+    <div class="eyebrow">Your score</div>
+    <div class="big" id="finalScore">0/12</div>
+    <p id="finalMsg"></p>
+    <button class="btn" id="resetBtn" type="button">Start over</button>
+  </div>
+</div>
+
+<script>
+const SECTIONS=[
+ {name:"Property Transactions & Capital Gains",tag:"Basis · holding period · rates"},
+ {name:"Business Deductions",tag:"Start-up · timing · disallowed"},
+ {name:"Employee vs. Self-Employed Expenses",tag:"Travel · meals · auto"},
+ {name:"Itemized Deductions",tag:"SALT · medical · standard deduction"}
+];
+const Q=[
+ // Section 0
+ {s:0,text:"Kai inherited 500 shares of Nvidia stock from his aunt, who died on March 10, 2025. His aunt paid $20 per share in 2012. The FMV on the date of death was $40 per share. Kai sold all the shares for $36 per share on June 2, 2025. What is the amount and character of his gain or loss?",
+  opts:["$8,000 long-term capital gain","$2,000 short-term capital loss","$2,000 long-term capital loss","$10,000 long-term capital gain"],a:2,
+  why:"Inherited property gets a basis equal to FMV at date of death ($40), not the decedent's cost. Inherited property is always treated as long-term, no matter how briefly the heir held it.",
+  calc:"Amount realized  500 × $36 = $18,000\nBasis (FMV)      500 × $40 = $20,000\nLoss                          ($2,000) LTCL"},
+ {s:0,text:"Maya is single with 2025 taxable income of $40,000. Included in taxable income is a $6,000 net long-term capital gain. At what rate is the long-term capital gain taxed?",
+  opts:["0%","12%","15%","20%"],a:0,
+  why:"For 2025, single filers pay 0% on long-term capital gains that fall within taxable income up to $48,350. Her total taxable income of $40,000 is below that threshold, so the entire $6,000 gain is taxed at 0%. Only short-term gains are taxed at ordinary rates like 12%."},
+ {s:0,text:"Devon bought 200 shares of Coca-Cola stock four years ago for $10,000. On December 15, 2025, he sold all 200 shares for $7,000. On January 8, 2026, he bought 100 shares of Coca-Cola. What is his recognized loss for 2025?",
+  opts:["($3,000) long-term capital loss","($1,500) long-term capital loss","($1,500) short-term capital loss","$0, the entire loss is disallowed"],a:1,
+  why:"This is a wash sale: he repurchased substantially identical stock within 30 days after the sale. The loss is disallowed in proportion to the shares repurchased (100 of 200 = 50%). The disallowed part is added to the basis of the new shares. The stock was held more than a year, so the allowed portion is long-term.",
+  calc:"Total loss  $7,000 − $10,000 = ($3,000)\nDisallowed  100/200 × $3,000 =  $1,500\nRecognized                     ($1,500) LTCL"},
+ // Section 1
+ {s:1,text:"Priya had never owned a business before. She spent $53,000 on qualifying start-up costs (market research, consultants, training) and opened her bakery in Milledgeville on October 1, 2025. What is her maximum 2025 deduction for these costs?",
+  opts:["$5,000","$2,000","$2,850","$53,000"],a:2,
+  why:"Under §195 she may immediately deduct up to $5,000, reduced dollar-for-dollar by start-up costs over $50,000. The rest is amortized over 180 months beginning with the month the business opens (October–December = 3 months).",
+  calc:"Immediate   $5,000 − ($53,000 − $50,000) = $2,000\nAmortize    $51,000 ÷ 180 × 3 months     =   $850\nTotal                                      $2,850"},
+ {s:1,text:"Luis, a cash-method sole proprietor, pays $9,000 on November 1, 2025 for a 12-month business insurance policy covering November 1, 2025 through October 31, 2026. How much can he deduct in 2025?",
+  opts:["$1,500","$750","$0","$9,000"],a:3,
+  why:"Under the 12-month rule, a cash-method taxpayer can deduct a prepaid expense in full if the benefit does not extend beyond the earlier of 12 months after it begins or the end of the following tax year. This policy covers exactly 12 months and ends in 2026, so the full $9,000 is deductible in 2025. Contrast this with a 36-month lease, which must be spread out."},
+ {s:1,text:"Jasmine owns a landscaping business in Athens and paid the following in 2025. What is her total deductible amount?",
+  facts:[["Employee wages","$50,000"],["Equipment rent","$24,000"],["Lobbying Congress on a federal bill","$5,000"],["Parking tickets for company trucks","$300"],["Illegal kickback to a county official to win a contract","$2,000"]],
+  opts:["$81,300","$79,000","$74,300","$74,000"],a:3,
+  why:"Ordinary and necessary expenses (wages and rent) are deductible. Federal lobbying costs are not deductible. Fines and penalties paid to a government (parking tickets) are not deductible even if common in the industry. Illegal bribes and kickbacks are not deductible.",
+  calc:"Wages  $50,000 + Rent $24,000 = $74,000"},
+ // Section 2
+ {s:2,text:"Tara, a self-employed CPA, flew to Chicago in 2025. She spent 3 days in client meetings and 1 day sightseeing. Airfare was $400, and lodging and incidentals (no meals) were $200 per day. How much can she deduct on Schedule C?",
+  opts:["$1,000","$1,200","$600","$0"],a:0,
+  why:"Because the trip was primarily for business (3 of 4 days), the full airfare is deductible. Lodging and incidentals are deductible only for the business days. The sightseeing day is personal. If she were an employee instead, she would get $0 because unreimbursed employee expenses are not deductible.",
+  calc:"Airfare (primarily business)  $400\nLodging  3 days × $200        $600\nTotal                       $1,000"},
+ {s:2,text:"Marcus, an independent contractor, took a client to dinner for $240 and discussed a new project. Afterward they went to a Hawks game, and Marcus paid $300 for the tickets. How much can he deduct?",
+  opts:["$540","$270","$240","$120"],a:3,
+  why:"Business meals are 50% deductible when business is discussed. Entertainment (game tickets) is 0% deductible after 2017, even if business is discussed.",
+  calc:"Meal   50% × $240 = $120\nTickets  0% × $300 =   $0\nTotal               $120"},
+ {s:2,text:"Elena is a self-employed real estate appraiser who drove 12,000 business miles in 2025 and uses the standard mileage rate. She also paid $350 in business parking and tolls and $400 for repairs. What is her deductible auto expense?",
+  opts:["$9,150","$8,750","$8,400","$8,800"],a:1,
+  why:"The 2025 standard mileage rate is 70¢ per mile, and it already covers repairs, gas, insurance, and depreciation, so repairs are not added. Business parking and tolls are deductible in addition to the standard rate.",
+  calc:"Mileage  12,000 × $0.70 = $8,400\nParking and tolls         $350\nTotal                   $8,750"},
+ // Section 3
+ {s:3,text:"Andre is single with AGI of $120,000. He paid the following in 2025. What are his total allowable itemized deductions?",
+  facts:[["Georgia income tax withheld","$9,000"],["Property tax on personal residence","$35,000"],["Home mortgage interest (loan from 2021, $300,000)","$6,000"]],
+  opts:["$50,000","$46,000","$40,000","$16,000"],a:1,
+  why:"For 2025, state and local taxes (income plus property) are capped at $40,000 for taxpayers with MAGI of $500,000 or less. Mortgage interest on a $300,000 acquisition loan is fully deductible because it is under the $750,000 limit.",
+  calc:"SALT  $44,000, capped at  $40,000\nMortgage interest           $6,000\nTotal itemized             $46,000"},
+ {s:3,text:"Brianna is single with AGI of $50,000. She paid the following medical costs in 2025, none of them reimbursed. What is her allowable medical expense deduction?",
+  facts:[["Doctor visits","$2,000"],["Hospital bill","$3,500"],["Over-the-counter vitamins","$500"]],
+  opts:["$2,250","$5,500","$1,750","$0"],a:2,
+  why:"Over-the-counter vitamins are not qualified medical expenses. Qualified medical expenses are deductible only to the extent they exceed 7.5% of AGI.",
+  calc:"Qualified   $2,000 + $3,500 = $5,500\nFloor       7.5% × $50,000  = ($3,750)\nDeductible                    $1,750"},
+ {s:3,text:"Chris is single and earned a $90,000 salary from Delta in 2025. Chris paid $8,000 of state and local taxes, gave $4,000 cash to the Red Cross, and paid $2,000 of mortgage interest. What is Chris's taxable income?",
+  opts:["$76,000","$74,250","$75,000","$90,000"],a:1,
+  why:"Itemized deductions total $14,000, which is less than the 2025 single standard deduction of $15,750. A taxpayer deducts the larger of the two, so Chris takes the standard deduction.",
+  calc:"Itemized  $8,000 + $4,000 + $2,000 = $14,000\nStandard deduction (larger)        $15,750\nTaxable income  $90,000 − $15,750 = $74,250"}
+];
+
+const state={answers:{}};
+const quiz=document.getElementById("quiz");
+const L="ABCD";
+
+function build(){
+  quiz.innerHTML="";
+  let n=0;
+  SECTIONS.forEach((sec,si)=>{
+    const s=document.createElement("section");
+    s.innerHTML=`<div class="sec-head"><h2>${sec.name}</h2><span class="tag">${sec.tag}</span></div>`;
+    Q.forEach((q,qi)=>{
+      if(q.s!==si) return;
+      n++;
+      const card=document.createElement("div");
+      card.className="q"; card.id="q"+qi;
+      let facts="";
+      if(q.facts){facts=`<table class="facts">${q.facts.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join("")}</table>`;}
+      card.innerHTML=`<div class="q-top"><span class="lineno">${String(n).padStart(2,"0")}</span><div class="prompt"><p style="margin:0">${q.text}</p>${facts}</div></div>
+        <div class="opts">${q.opts.map((o,oi)=>`<button type="button" class="opt" id="q${qi}o${oi}" data-q="${qi}" data-o="${oi}"><span class="letter">${L[oi]}</span><span>${o}</span></button>`).join("")}</div>
+        <div class="fb-slot"></div>`;
+      s.appendChild(card);
+    });
+    quiz.appendChild(s);
+  });
+}
+
+function answer(qi,oi){
+  if(state.answers[qi]!==undefined) return;
+  state.answers[qi]=oi;
+  const q=Q[qi], card=document.getElementById("q"+qi);
+  card.querySelectorAll(".opt").forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a) b.classList.add("correct");
+    else if(i===oi) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  const ok=oi===q.a;
+  const fb=document.createElement("div");
+  fb.className="fb "+(ok?"ok":"no");
+  fb.setAttribute("role","status");
+  fb.innerHTML=ok
+    ? `<strong>Correct.</strong>${q.why}${q.calc?`<div class="calc">${q.calc}</div>`:""}`
+    : `<strong>Not quite. The correct answer is ${L[q.a]}: ${q.opts[q.a]}.</strong>${q.why}${q.calc?`<div class="calc">${q.calc}</div>`:""}`;
+  card.querySelector(".fb-slot").appendChild(fb);
+  update();
+}
+
+function update(){
+  const done=Object.keys(state.answers).length;
+  const right=Object.entries(state.answers).filter(([q,o])=>Q[q].a===o).length;
+  document.getElementById("tally").textContent=`${right} correct · ${done} / ${Q.length} answered`;
+  document.getElementById("barG").style.width=(right/Q.length*100)+"%";
+  document.getElementById("barB").style.width=((done-right)/Q.length*100)+"%";
+  const fin=document.getElementById("final");
+  if(done===Q.length){
+    fin.hidden=false;
+    document.getElementById("finalScore").textContent=`${right}/${Q.length}`;
+    const pct=right/Q.length;
+    document.getElementById("finalMsg").textContent= pct>=0.9?"Excellent. You're ready for Exam 2.": pct>=0.7?"Solid. Review the questions you missed before the exam.":"Keep working. Re-read the explanations above and try again.";
+  } else fin.hidden=true;
+}
+
+quiz.addEventListener("click",e=>{
+  const b=e.target.closest(".opt"); if(!b) return;
+  answer(+b.dataset.q,+b.dataset.o);
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  state.answers={}; build(); update(); window.scrollTo({top:0,behavior:"smooth"});
+});
+build(); update();
+</script>
+</body>
+</html>
