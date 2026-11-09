@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tax II – Exam 3 Practice Quiz</title>
+<style>
+  :root{--honey:#e8a33d;--honey-lt:#fdf3e1;--forest:#2f5d3a;--forest-dk:#1f3f27;--ink:#2b2b2b;--ok:#2e7d32;--bad:#c62828}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--honey-lt);color:var(--ink);line-height:1.45}
+  header{background:var(--forest);color:#fff;padding:18px 16px;text-align:center}
+  header h1{margin:0;font-size:1.35rem}
+  header p{margin:4px 0 0;opacity:.85;font-size:.9rem}
+  main{max-width:720px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 8px rgba(0,0,0,.08);margin-bottom:16px}
+  .tag{display:inline-block;background:var(--honey);color:#fff;font-weight:700;font-size:.75rem;padding:3px 10px;border-radius:99px;margin-bottom:8px}
+  .progress{font-size:.85rem;color:#666;margin-bottom:6px}
+  .q{font-size:1.05rem;margin:0 0 14px}
+  .opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:8px 0;border:2px solid #ddd;border-radius:10px;background:#fff;font-size:1rem;cursor:pointer;color:var(--ink)}
+  .opt:hover:not(:disabled){border-color:var(--honey)}
+  .opt.correct{border-color:var(--ok);background:#e8f5e9}
+  .opt.wrong{border-color:var(--bad);background:#ffebee}
+  .opt:disabled{cursor:default}
+  .exp{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#f6f6f6;font-size:.95rem}
+  .exp b{display:block;margin-bottom:4px}
+  .btn{display:inline-block;margin-top:14px;padding:12px 22px;border:none;border-radius:10px;background:var(--forest);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+  .btn:hover{background:var(--forest-dk)}
+  .hidden{display:none}
+  .score{font-size:2.2rem;font-weight:800;color:var(--forest);margin:6px 0}
+  footer{text-align:center;font-size:.8rem;color:#888;padding:10px 0 24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🐻 Tax II – Exam 3 Practice</h1>
+  <p>Partnerships &amp; S Corporations · Ch. 9–11 · Prof. Burns</p>
+</header>
+<main>
+  <div class="card" id="quiz">
+    <div class="progress" id="progress"></div>
+    <span class="tag" id="tag"></span>
+    <p class="q" id="question"></p>
+    <div id="options"></div>
+    <div class="exp" id="exp"></div>
+    <button class="btn hidden" id="next">Next question →</button>
+  </div>
+  <div class="card hidden" id="result" style="text-align:center">
+    <h2 style="margin:0">Quiz complete!</h2>
+    <div class="score" id="score"></div>
+    <p id="msg"></p>
+    <button class="btn" onclick="start()">Try again</button>
+  </div>
+</main>
+<footer>Practice only — not graded.</footer>
+
+<script>
+const QUESTIONS = [
+  {tag:"Ch. 9 – Formation",
+   q:"For a 25% interest in a new partnership, Ms. Swift contributes a machine having a basis of $12,000 and an FMV of $25,000. The partnership also assumes a $40,000 liability secured by the machine. Q1: What is her basis in the partnership interest? AND Q2: What is her gain or loss, if any?",
+   opts:["Q1: Basis of $0 and Q2: No gain or loss","Q1: Basis of $0 and Q2: Gain of $18,000","Q1: Basis of $0 and Q2: Loss of $18,000","Q1: Basis of $12,000 and Q2: No gain or loss","Q1: Basis of $12,000 and Q2: Gain of $18,000"],
+   a:1,
+   exp:"$12,000 basis − $40,000 liability relief + $10,000 (her 25% share of the liability) = −$18,000. Basis can't go below zero, so she recognizes an $18,000 gain and her basis is $0."},
+  {tag:"Ch. 9 – Operations",
+   q:"The partnership has an operating loss of ($30,000) for the year. Dr. Thomas has a 50% interest in the partnership and a basis of $8,000 at the beginning of the year. The partnership distributed $3,000 to Dr. Thomas in a nonliquidating distribution at the end of the year. What amount of loss is deductible by Dr. Thomas, if any?",
+   opts:["($3,000)","($15,000)","($5,000)","($8,000)","($30,000)","$0"],
+   a:2,
+   exp:"His share of the loss is 50% × $30,000 = $15,000. The distribution reduces basis before the loss does: $8,000 − $3,000 = $5,000. He deducts $5,000, and the other $10,000 is suspended until he has basis again."},
+  {tag:"Ch. 10 – Distributions",
+   q:"The adjusted basis of Ms. Swift's partnership interest was $36,000 at the beginning of the year. During the year, she was allocated ordinary income from the partnership of $4,000. At the end of the year she received a nonliquidating distribution of $43,000 cash. What amount of taxable gain or loss must she report as a result of this distribution, if any?",
+   opts:["3,000 capital gain","3,000 capital loss","7,000 capital gain","7,000 capital loss","No gain or loss"],
+   a:0,
+   exp:"Basis is first increased by the income allocated to her: $36,000 + $4,000 = $40,000. Cash of $43,000 exceeds that basis by $3,000, so she recognizes a $3,000 capital gain. If you got $7,000, you skipped the income adjustment."},
+  {tag:"Ch. 10 – Liquidations",
+   q:"Dr. Thomas is a 50% partner. His basis in the partnership interest is $80,000 before receiving a distribution. He receives a liquidating distribution of $55,000 cash and land with an adjusted basis of $3,000 and an FMV of $5,000. Q1: What gain or loss must Dr. Thomas recognize upon the liquidation of his partnership interest, if any? Q2: What is his basis in the land received?",
+   opts:["Q1: 22,000 loss; Q2: Basis in land of $0","Q1: No gain or loss; Q2: Basis in land of $25,000","Q1: 25,000 loss; Q2: Basis in land of $3,000","Q1: No gain or loss; Q2: No basis in land","Q1: No gain or loss; Q2: Basis in land of $3,000"],
+   a:1,
+   exp:"Because he received property other than cash, receivables or inventory, he can't recognize a loss. His remaining basis of $80,000 − $55,000 = $25,000 goes to the land."},
+  {tag:"Ch. 11 – S Corporations",
+   q:"Dr. Thomas and Ms. Swift want their corporation to elect S corporation status. Assuming all other requirements are met, which of the following would prevent a valid S election?",
+   opts:["Ms. Swift's estate becomes a shareholder.","The corporation has exactly 100 shareholders.","The corporation issues preferred stock to Dr. Thomas in addition to its common stock.","The corporation has voting and nonvoting common stock.","None of these is correct"],
+   a:2,
+   exp:"An S corporation may have only one class of stock. Preferred stock creates a second class. Common stock that differs only in voting rights still counts as one class, estates are eligible shareholders, and 100 shareholders is the limit, not over it."}
+];
+
+let i=0, score=0;
+const $=id=>document.getElementById(id);
+
+function start(){i=0;score=0;$("result").classList.add("hidden");$("quiz").classList.remove("hidden");show();}
+
+function show(){
+  const Q=QUESTIONS[i];
+  $("progress").textContent=`Question ${i+1} of ${QUESTIONS.length}`;
+  $("tag").textContent=Q.tag;
+  $("question").textContent=Q.q;
+  $("exp").style.display="none";
+  $("next").classList.add("hidden");
+  const box=$("options"); box.innerHTML="";
+  Q.opts.forEach((t,k)=>{
+    const b=document.createElement("button");
+    b.className="opt"; b.textContent=t;
+    b.onclick=()=>pick(k);
+    box.appendChild(b);
+  });
+}
+
+function pick(k){
+  const Q=QUESTIONS[i], btns=[...document.querySelectorAll(".opt")];
+  btns.forEach(b=>b.disabled=true);
+  btns[Q.a].classList.add("correct");
+  const right=k===Q.a;
+  if(right) score++; else btns[k].classList.add("wrong");
+  $("exp").innerHTML=`<b style="color:${right?'var(--ok)':'var(--bad)'}">${right?'✅ Correct!':'❌ Not quite.'}</b>${Q.exp}`;
+  $("exp").style.display="block";
+  $("next").textContent = i===QUESTIONS.length-1 ? "See my score →" : "Next question →";
+  $("next").classList.remove("hidden");
+}
+
+$("next").onclick=()=>{ i++; if(i<QUESTIONS.length) show(); else finish(); };
+
+function finish(){
+  $("quiz").classList.add("hidden");
+  $("result").classList.remove("hidden");
+  $("score").textContent=`${score} / ${QUESTIONS.length}`;
+  $("msg").textContent = score===5 ? "Perfect! You're ready for Exam 3. 🍯" :
+                         score>=3 ? "Solid work. Review the ones you missed." :
+                         "Go back over basis ordering and distribution rules, then try again.";
+}
+
+start();
+</script>
+</body>
+</html>
