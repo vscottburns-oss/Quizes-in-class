@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCSU VITA – Student Materials</title>
+<style>
+  :root {
+    --honey: #F2A900;
+    --honey-light: #FFF4D6;
+    --bark: #5A3E2B;
+    --forest: #2F5D3A;
+    --cream: #FFFBF2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--cream);
+    color: var(--bark);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--forest), #3E7A4C);
+    color: #fff;
+    text-align: center;
+    padding: 2rem 1rem 1.6rem;
+  }
+  header .bear { font-size: 3rem; line-height: 1; }
+  header h1 { margin: .4rem 0 .2rem; font-size: 1.9rem; }
+  header p { margin: 0; opacity: .9; }
+  main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h2 {
+    font-size: 1.15rem;
+    margin: 1.8rem 0 .8rem;
+    padding-bottom: .3rem;
+    border-bottom: 3px solid var(--honey);
+    display: inline-block;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: .9rem;
+  }
+  a.card {
+    display: block;
+    text-decoration: none;
+    color: var(--bark);
+    background: #fff;
+    border: 2px solid var(--honey-light);
+    border-left: 6px solid var(--honey);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+    transition: transform .12s, box-shadow .12s, border-color .12s;
+  }
+  a.card:hover, a.card:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(90,62,43,.15);
+    border-color: var(--honey);
+    outline: none;
+  }
+  .card .title { font-weight: 700; font-size: 1.05rem; }
+  .card .desc { font-size: .9rem; opacity: .8; margin-top: .2rem; }
+  .card .tag {
+    display: inline-block;
+    margin-top: .6rem;
+    font-size: .75rem;
+    font-weight: 700;
+    background: var(--honey-light);
+    color: var(--bark);
+    padding: .15rem .55rem;
+    border-radius: 999px;
+  }
+  .note {
+    background: var(--honey-light);
+    border-radius: 10px;
+    padding: .9rem 1rem;
+    font-size: .92rem;
+    margin-top: 2rem;
+  }
+  footer { text-align: center; font-size: .8rem; opacity: .7; padding-bottom: 2rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bear">🐻</div>
+  <h1>GCSU VITA – Student Materials</h1>
+  <p>Volunteer Income Tax Assistance · Prof. Burns</p>
+</header>
+
+<main>
+
+  <h2>Getting Started</h2>
+  <div class="grid">
+    <!-- If you rename this PDF, change the href to match the new file name -->
+    <a class="card" href="TaxSlayer%20Log%20In%20Instructions%20Fall%202026%20-%20Copy.pdf" target="_blank" rel="noopener">
+      <div class="title">TaxSlayer Log-In Instructions</div>
+      <div class="desc">How to access the TaxSlayer practice lab</div>
+      <span class="tag">PDF</span>
+    </a>
+  </div>
+
+  <h2>Practice Scenarios – Client Documents</h2>
+  <div class="grid">
+    <a class="card" href="Scenario_A_Student_Client_Documents%20(1)%20(2).pdf" target="_blank" rel="noopener">
+      <div class="title">Scenario A</div>
+      <div class="desc">Client documents for practice return A</div>
+      <span class="tag">PDF</span>
+    </a>
+    <a class="card" href="Scenario_B_Student_Client_Documents%20(1)%20(1).pdf" target="_blank" rel="noopener">
+      <div class="title">Scenario B</div>
+      <div class="desc">Client documents for practice return B</div>
+      <span class="tag">PDF</span>
+    </a>
+    <a class="card" href="Scenario_C_Student_Client_Documents%20(2)%20(1).pdf" target="_blank" rel="noopener">
+      <div class="title">Scenario C</div>
+      <div class="desc">Client documents for practice return C</div>
+      <span class="tag">PDF</span>
+    </a>
+  </div>
+
+  <div class="note">
+    <strong>Tip:</strong> Each document opens in a new tab. Use your browser's download button to save a copy.
+    Questions? Contact Prof. Burns through D2L.
+  </div>
+
+</main>
+
+<footer>Georgia College &amp; State University · VITA Program</footer>
+
+</body>
+</html>
